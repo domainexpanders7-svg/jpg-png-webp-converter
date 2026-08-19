@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WebP to PNG & JPG Converter Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg:#0b0e13;
+    --glass:#1a1e27;
+    --glass-alpha:rgba(26,30,39,0.6);
+    --accent:#4e9cff;
+    --text:#e0e6f1;
+    --border:#2c313a;
+    --transition:.3s ease;
+    --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+    font-family:'Poppins',sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:1rem;
+}
+h1{
+    margin:1rem 0;
+    font-weight:600;
+    text-align:center;
+}
+#ad-slot-top, #ad-slot-bottom{
+    width:100%;
+    max-width:970px;
+    height:90px;
+    background:var(--glass-alpha);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin:0.5rem auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#777;
+    font-size:0.9rem;
+    backdrop-filter:blur(12px);
+}
+.container{
+    background:var(--glass-alpha);
+    border-radius:var(--radius);
+    padding:1.5rem;
+    max-width:500px;
+    width:100%;
+    backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    box-shadow:0 8px 32px 0 var(--glass);
+    transition:var(--transition);
+}
+.container:hover{
+    box-shadow:0 12px 48px 0 var(--glass);
+}
+input[type=file]{
+    width:100%;
+    padding:0.5rem;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--glass);
+    color:var(--text);
+    margin-bottom:1rem;
+    cursor:pointer;
+    transition:var(--transition);
+}
+input[type=file]::file-selector-button{
+    background:var(--accent);
+    border:none;
+    color:#fff;
+    padding:0.4rem 0.8rem;
+    margin-right:0.5rem;
+    border-radius:var(--radius);
+    cursor:pointer;
+}
+input[type=file]::file-selector-button:hover{
+    background:#3578e5;
+}
+.select-format{
+    margin-bottom:1rem;
+    display:flex;
+    gap:0.5rem;
+}
+.select-format label{
+    flex:1;
+    background:var(--glass);
+    padding:0.5rem;
+    border-radius:var(--radius);
+    text-align:center;
+    cursor:pointer;
+    border:1px solid var(--border);
+    transition:var(--transition);
+}
+.select-format input{
+    display:none;
+}
+.select-format input:checked + label{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+}
+button{
+    width:100%;
+    padding:0.75rem;
+    background:var(--accent);
+    border:none;
+    border-radius:var(--radius);
+    color:#fff;
+    font-size:1rem;
+    cursor:pointer;
+    transition:var(--transition);
+}
+button:hover{
+    background:#3578e5;
+}
+.preview{
+    margin-top:1rem;
+    text-align:center;
+}
+.preview img{
+    max-width:100%;
+    max-height:250px;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+}
+.download-link{
+    margin-top:1rem;
+    text-align:center;
+}
+.download-link a{
+    display:inline-block;
+    padding:0.5rem 1rem;
+    background:var(--accent);
+    color:#fff;
+    border-radius:var(--radius);
+    text-decoration:none;
+    transition:var(--transition);
+}
+.download-link a:hover{
+    background:#3578e5;
+}
+@media (max-width:600px){
+    #ad-slot-top, #ad-slot-bottom{height:60px;}
+}
+</style>
+</head>
+<body>
+<div id="ad-slot-top">[Adsterra / Monetag - Top Banner Placeholder]</div>
+
+<h1>WebP to PNG &amp; JPG Converter</h1>
+
+<div class="container">
+    <input type="file" id="file-input" accept="image/webp">
+    
+    <div class="select-format">
+        <input type="radio" name="format" id="format-png" value="image/png" checked>
+        <label for="format-png">PNG</label>
+        <input type="radio" name="format" id="format-jpg" value="image/jpeg">
+        <label for="format-jpg">JPG</label>
+    </div>
+    
+    <button id="convert-btn" disabled>Convert &amp; Download</button>
+    
+    <div class="preview" id="preview"></div>
+    <div class="download-link" id="download-link"></div>
+</div>
+
+<div id="ad-slot-bottom">[Adsterra / Monetag - Bottom Banner Placeholder]</div>
+
+<script>
+(() => {
+    const fileInput = document.getElementById('file-input');
+    const convertBtn = document.getElementById('convert-btn');
+    const previewDiv = document.getElementById('preview');
+    const downloadDiv = document.getElementById('download-link');
+    let loadedImg = null;
+    let fileName = '';
+
+    // Load selected file and show preview
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        if (!file.type.includes('webp')) {
+            alert('Please select a WebP image.');
+            return;
+        }
+        fileName = file.name.replace(/\.[^/.]+$/, '');
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                loadedImg = img;
+                previewDiv.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                convertBtn.disabled = false;
+                downloadDiv.innerHTML = '';
+            };
+            img.onerror = () => alert('Failed to load image. Make sure the file is a valid WebP.');
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Convert and provide download link
+    convertBtn.addEventListener('click', () => {
+        if (!loadedImg) return;
+        const format = document.querySelector('input[name="format"]:checked').value;
+        const canvas = document.createElement('canvas');
+        canvas.width = loadedImg.naturalWidth;
+        canvas.height = loadedImg.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(loadedImg, 0, 0);
+        const quality = format === 'image/jpeg' ? 0.92 : 1;
+        const dataURL = canvas.toDataURL(format, quality);
+        const link = document.createElement('a');
+        const ext = format === 'image/png' ? 'png' : 'jpg';
+        link.href = dataURL;
+        link.download = `${fileName}.${ext}`;
+        link.textContent = `Download ${fileName}.${ext}`;
+        downloadDiv.innerHTML = '';
+        downloadDiv.appendChild(link);
+    });
+})();
+</script>
+</body>
+</html>
